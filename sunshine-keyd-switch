@@ -1,0 +1,24 @@
+#!/bin/sh
+
+conf=/usr/local/share/sunshine-keyd/clients.conf
+profile="${1:-}"
+
+if [ -z "$profile" ]; then
+  profile=windows
+  if [ -r "$conf" ]; then
+    while read -r pattern candidate; do
+      case "$pattern" in ''|\#*) continue ;; esac
+      case "${SUNSHINE_CLIENT_NAME:-}" in
+        $pattern) profile="$candidate"; break ;;
+      esac
+    done < "$conf"
+  fi
+fi
+
+case "$profile" in
+  ''|*[!A-Za-z0-9_-]*) profile=windows ;;
+esac
+
+/usr/bin/sudo -n /usr/local/bin/sunshine-keyd-apply "$profile" \
+  || /usr/bin/logger -t sunshine-keyd "switch failed: client=${SUNSHINE_CLIENT_NAME:-?} profile=$profile"
+exit 0

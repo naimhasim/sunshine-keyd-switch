@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+
+profile="${1:-}"
+case "$profile" in
+  ''|*[!A-Za-z0-9_-]*) echo "invalid profile: $profile" >&2; exit 2 ;;
+esac
+
+src="/usr/local/share/sunshine-keyd/$profile.conf"
+[ -f "$src" ] || { echo "unknown profile: $profile" >&2; exit 2; }
+
+/usr/bin/install -m 0644 -o root -g root "$src" /etc/keyd/moonlight.conf.new
+/usr/bin/mv -f /etc/keyd/moonlight.conf.new /etc/keyd/moonlight.conf
+exec /usr/bin/keyd reload
